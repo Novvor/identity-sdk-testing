@@ -1,0 +1,20 @@
+{
+    "name": "novvor/identity-sdk-testing",
+    "description": "Non-sensitive fakes and assertions for Novvor Identity SDK consumers.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2",
+        "novvor/identity-contracts": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Novvor\\IdentitySdkTesting\\": "src/"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "scripts": {
+        "test": "php tests/smoke.php"
+    }
+}
