@@ -4,8 +4,9 @@
     "type": "library",
     "license": "proprietary",
     "require": {
-        "php": "^8.2",
-        "novvor/identity-contracts": "^1.0"
+        "novvor/identity-contracts": "^1.0",
+        "novvor/identity-sdk-php": "^1.0",
+        "php": "^8.2"
     },
     "autoload": {
         "psr-4": {
