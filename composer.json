@@ -4,8 +4,8 @@
     "type": "library",
     "license": "Apache-2.0",
     "require": {
-        "novvor/identity-contracts": "^1.0",
-        "novvor/identity-sdk-php": "^1.0",
+        "novvor/identity-contracts": "^1.0 || ^2.0",
+        "novvor/identity-sdk-php": "^1.0 || ^2.0",
         "php": "^8.2"
     },
     "require-dev": {

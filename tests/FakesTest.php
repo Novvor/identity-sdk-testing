@@ -7,6 +7,7 @@ namespace Novvor\IdentitySdkTesting\Tests;
 use Novvor\IdentitySdkTesting\FakeBackChannelLogout;
 use Novvor\IdentitySdkTesting\FakeIdentityProvider;
 use Novvor\IdentitySdkTesting\FakeJwksDocument;
+use Novvor\IdentitySdkTesting\FakeOAuthEndpointError;
 use Novvor\IdentitySdkTesting\FakeStepUpSession;
 use PHPUnit\Framework\TestCase;
 
@@ -33,5 +34,30 @@ final class FakesTest extends TestCase
     public function test_jwks_document_wraps_keys(): void
     {
         self::assertSame(['keys' => [['kid' => 'one']]], (new FakeJwksDocument([['kid' => 'one']]))->toArray());
+    }
+
+    public function test_high_assurance_discovery_is_explicitly_opt_in(): void
+    {
+        $standard = (new FakeIdentityProvider())->discovery('https://identity.example.com');
+        $highAssurance = (new FakeIdentityProvider())->discovery('https://identity.example.com', true);
+
+        self::assertArrayNotHasKey('pushed_authorization_request_endpoint', $standard);
+        self::assertSame('https://identity.example.com/oauth/par', $highAssurance['pushed_authorization_request_endpoint']);
+        $authMethods = $highAssurance['token_endpoint_auth_methods_supported'] ?? null;
+        $responseModes = $highAssurance['response_modes_supported'] ?? null;
+        if (! is_array($authMethods) || ! is_array($responseModes)) {
+            self::fail('High-assurance discovery metadata must expose list capabilities.');
+        }
+        self::assertContains('private_key_jwt', $authMethods);
+        self::assertContains('query.jwt', $responseModes);
+    }
+
+    public function test_oauth_error_fake_never_contains_secrets(): void
+    {
+        $response = (new FakeOAuthEndpointError('use_dpop_nonce', 'Retry with the supplied nonce.', 'correlation-1', 'nonce-1'))->response();
+
+        self::assertSame(400, $response['status']);
+        self::assertSame('nonce-1', $response['headers']['DPoP-Nonce']);
+        self::assertArrayNotHasKey('access_token', $response['json']);
     }
 }
